@@ -31,6 +31,12 @@
   %define _with_sqlite3 1
 %endif
 
+%if 0%{?rhel} >= 8
+%define _mysql_devel mariadb-devel
+%else
+%define _mysql_devel mysql-devel
+%endif
+
 Name:           @CPACK_PACKAGE_NAME@
 Version:        @PROJECT_VERSION@
 Release:        %{build_number}%{?dist}
@@ -66,7 +72,7 @@ install %{name}-sqlite3.}
 Summary:        MySQL back-end for %{name}
 Group:          System Environment/Libraries
 Requires:       %{name}%{?_isa} = %{version}-%{release}
-BuildRequires:  mysql-devel
+BuildRequires:  %{_mysql_devel}
 
 %description    mysql
 This package contains the MySQL back-end for %{name}, i.e.,
@@ -144,7 +150,7 @@ Summary:        MySQL back-end for %{name}
 Group:          Development/Libraries
 Requires:       %{name}-devel = %{version}-%{release}
 Requires:       %{name}-mysql = %{version}-%{release}
-Requires:       mysql-devel
+Requires:       %{_mysql_devel}
 
 %description    mysql-devel
 This package contains the MySQL back-end for %{name}, i.e., header
