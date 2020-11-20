@@ -33,9 +33,16 @@ typedef HMODULE soci_handler_t;
 #define UNLOCK(x) LeaveCriticalSection(x)
 #define MUTEX_INIT(x) InitializeCriticalSection(x)
 #define MUTEX_DEST(x) DeleteCriticalSection(x)
-#ifdef _UNICODE
-#define DLOPEN(x) LoadLibraryA(x)
+#ifdef WINDOWS_UNIVERSAL
+#define DLOPEN(x) LoadPackagedLibrary(x, NULL)
+#error A
+#elif defined( _UNICODE )
+#error B
+#define DLOPEN(x) LoadPackagedLibrary(x, NULL)
+#error C
+//#define DLOPEN(x) LoadLibraryA(x)
 #else
+#error D
 #define DLOPEN(x) LoadLibrary(x)
 #endif
 #define DLCLOSE(x) FreeLibrary(x)
@@ -104,7 +111,8 @@ std::vector<std::string> get_default_paths()
     std::vector<std::string> paths;
 
     // TODO: may be problem with finding getenv in std namespace in Visual C++ --mloskot
-    char const* const penv = std::getenv("SOCI_BACKENDS_PATH");
+    //char const* const penv = std::getenv("SOCI_BACKENDS_PATH");
+    char const* const penv = getenv("SOCI_BACKENDS_PATH");
     if (0 == penv)
     {
         paths.push_back(".");
@@ -203,19 +211,21 @@ void do_register_backend(std::string const & name, std::string const & shared_ob
     soci_handler_t h = 0;
     if (shared_object.empty() == false)
     {
-        h = DLOPEN(shared_object.c_str());
+        h = DLOPEN(std::wstring(shared_object.begin(),shared_object.end()).c_str());
     }
     else
     {
         // try system paths
-        h = DLOPEN(LIBNAME(name).c_str());
+        std::string t = LIBNAME(name);
+
+        h = DLOPEN(std::wstring(t.begin(), t.end()).c_str());
         if (0 == h)
         {
             // try all search paths
             for (std::size_t i = 0; i != search_paths_.size(); ++i)
             {
                 std::string const fullFileName(search_paths_[i] + "/" + LIBNAME(name));
-                h = DLOPEN(fullFileName.c_str());
+                h = DLOPEN(std::wstring(fullFileName.begin(), fullFileName.end()).c_str());
                 if (0 != h)
                 {
                     // already found

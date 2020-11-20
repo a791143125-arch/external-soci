@@ -15,6 +15,9 @@ cmake_minimum_required(VERSION 3.0)
 
 project(SOCI VERSION 4.0.0 LANGUAGES C CXX)
 
+set(_WIN32_WINNT 0x0A00)
+add_definitions("-D_WIN32_WINNT=0x0A00")
+
 ###############################################################################
 # Build features and variants
 ##############################################################################
