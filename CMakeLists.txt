@@ -155,6 +155,10 @@ install(DIRECTORY ${CONFIG_INCLUDE_DIR}/soci DESTINATION ${INCLUDEDIR})
 set(CONFIG_FILE_IN "include/soci/soci-config.h.in")
 set(CONFIG_FILE_OUT "${CONFIG_INCLUDE_DIR}/soci/soci-config.h")
 
+if(CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+	set(SOCI_WINDOWS_UWP 1)
+endif()
+
 ###############################################################################
 # Build configured components
 ###############################################################################

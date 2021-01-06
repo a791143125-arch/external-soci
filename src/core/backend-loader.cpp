@@ -9,7 +9,7 @@
 #include "soci/soci-platform.h"
 #include "soci/backend-loader.h"
 #include "soci/error.h"
-#include <cstdlib>
+
 #include <map>
 #include <string>
 #include <vector>
@@ -22,8 +22,9 @@
 using namespace soci;
 using namespace soci::dynamic_backends;
 
-#ifdef _WIN32
+#include <cstdlib>
 
+#ifdef _WIN32
 #include <windows.h>
 
 typedef CRITICAL_SECTION soci_mutex_t;
@@ -33,22 +34,39 @@ typedef HMODULE soci_handler_t;
 #define UNLOCK(x) LeaveCriticalSection(x)
 #define MUTEX_INIT(x) InitializeCriticalSection(x)
 #define MUTEX_DEST(x) DeleteCriticalSection(x)
-#ifdef _UNICODE
-#define DLOPEN(x) LoadLibraryA(x)
+
+#ifdef SOCI_WINDOWS_UWP
+static soci_handler_t uwp_dlopen(const char *input) {
+    soci_handler_t h = 0;
+    int lenA = strlen(input);
+    int lenW = MultiByteToWideChar(CP_ACP, 0, input, lenA, NULL, 0);
+    if (lenW > 0) {
+        wchar_t *output = new wchar_t[lenW];
+        MultiByteToWideChar(CP_ACP, 0, input, lenA, output, lenW);
+        h = LoadPackagedLibrary(output, 0);
+    }
+    return h;
+}
+#  define DLOPEN(x) uwp_dlopen(x)
 #else
-#define DLOPEN(x) LoadLibrary(x)
+#  ifdef _UNICODE
+#    define DLOPEN(x) LoadLibraryA(x)
+#  else
+#    define DLOPEN(x) LoadLibrary(x)
+#  endif
 #endif
+
 #define DLCLOSE(x) FreeLibrary(x)
 #define DLSYM(x, y) GetProcAddress(x, y)
 
 #ifdef SOCI_ABI_VERSION
-  #ifndef NDEBUG
-    #define LIBNAME(x) (SOCI_LIB_PREFIX + x + "_" SOCI_ABI_VERSION SOCI_DEBUG_POSTFIX SOCI_LIB_SUFFIX)
-  #else
-    #define LIBNAME(x) (SOCI_LIB_PREFIX + x + "_" SOCI_ABI_VERSION SOCI_LIB_SUFFIX)
-  #endif
+#  ifndef NDEBUG
+#    define LIBNAME(x) (SOCI_LIB_PREFIX + x + "_" SOCI_ABI_VERSION SOCI_DEBUG_POSTFIX SOCI_LIB_SUFFIX)
+#  else
+#    define LIBNAME(x) (SOCI_LIB_PREFIX + x + "_" SOCI_ABI_VERSION SOCI_LIB_SUFFIX)
+#  endif
 #else
-#define LIBNAME(x) (SOCI_LIB_PREFIX + x + SOCI_LIB_SUFFIX)
+#  define LIBNAME(x) (SOCI_LIB_PREFIX + x + SOCI_LIB_SUFFIX)
 #endif // SOCI_ABI_VERSION
 
 #else
@@ -104,7 +122,11 @@ std::vector<std::string> get_default_paths()
     std::vector<std::string> paths;
 
     // TODO: may be problem with finding getenv in std namespace in Visual C++ --mloskot
+#ifdef SOCI_WINDOWS_UWP
+    char const* const penv = getenv("SOCI_BACKENDS_PATH");
+#else	
     char const* const penv = std::getenv("SOCI_BACKENDS_PATH");
+#endif	
     if (0 == penv)
     {
         paths.push_back(".");
