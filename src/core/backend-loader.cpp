@@ -44,6 +44,7 @@ static soci_handler_t uwp_dlopen(const char *input) {
         wchar_t *output = new wchar_t[lenW];
         MultiByteToWideChar(CP_ACP, 0, input, lenA, output, lenW);
         h = LoadPackagedLibrary(output, 0);
+        delete [] output;
     }
     return h;
 }
