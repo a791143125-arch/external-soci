@@ -38,12 +38,15 @@ typedef HMODULE soci_handler_t;
 #ifdef SOCI_WINDOWS_UWP
 static soci_handler_t uwp_dlopen(const char *input) {
     soci_handler_t h = 0;
-    int lenA = strlen(input);
+    int lenA = strlen(input)+1;
     int lenW = MultiByteToWideChar(CP_ACP, 0, input, lenA, NULL, 0);
     if (lenW > 0) {
         wchar_t *output = new wchar_t[lenW];
         MultiByteToWideChar(CP_ACP, 0, input, lenA, output, lenW);
         h = LoadPackagedLibrary(output, 0);
+        if( h == 0){
+            lenA = GetLastError();
+        }
         delete [] output;
     }
     return h;
