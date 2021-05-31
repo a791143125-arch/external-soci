@@ -81,6 +81,7 @@ if (SOCI_SHARED)
   target_include_directories(${SOCI_CORE_TARGET}
       PUBLIC
       $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include>
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/../../include>
   )
 
 endif()
