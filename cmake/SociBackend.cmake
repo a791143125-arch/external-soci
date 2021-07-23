@@ -263,7 +263,9 @@ macro(soci_backend NAME)
          )
       endif()
 
-      install(EXPORT SOCI NAMESPACE SOCI:: DESTINATION cmake)
+      if (SOCI_INSTALL_BACKEND_TARGETS)
+        install(EXPORT SOCI NAMESPACE SOCI:: DESTINATION cmake)
+      endif()
 
     else()
         colormsg(HIRED "${NAME}" RED "backend disabled, since")

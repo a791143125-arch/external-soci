@@ -27,6 +27,7 @@ if (APPLE)
 endif()
 option(SOCI_TESTS "Enable build of collection of SOCI tests" ON)
 option(SOCI_ASAN "Enable address sanitizer on GCC v4.8+/Clang v 3.1+" OFF)
+option(SOCI_INSTALL_BACKEND_TARGETS "Export the target of each backend on installation" ON)
 
 ###############################################################################
 # SOCI CMake modules
