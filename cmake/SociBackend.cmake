@@ -162,18 +162,38 @@ macro(soci_backend NAME)
           ${SOCI_CORE_TARGET}
           ${THIS_BACKEND_DEPENDS_LIBRARIES})
 
+        target_include_directories(${THIS_BACKEND_TARGET}
+          INTERFACE ${THIS_BACKEND_DEPENDS_INCLUDE_DIRS})
+
         if(WIN32)
           set_target_properties(${THIS_BACKEND_TARGET}
             PROPERTIES
             OUTPUT_NAME ${THIS_BACKEND_OUTPUT_NAME}
             DEFINE_SYMBOL SOCI_DLL)
+          if(CMAKE_BUILD_TYPE STREQUAL "Debug" OR CMAKE_BUILD_TYPE STREQUAL "RelWithDebInfo")
+            install(FILES $<TARGET_PDB_FILE:${THIS_BACKEND_TARGET}>
+              DESTINATION ${CMAKE_INSTALL_BINDIR}
+              PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+            )
+          endif()
+        elseif(SOCI_FRAMEWORK)
+          if(IOS)
+            set(MIN_OS ${LINPHONE_IOS_DEPLOYMENT_TARGET})
+          else()
+            set(MIN_OS ${CMAKE_OSX_DEPLOYMENT_TARGET})
+          endif()
+            set_target_properties(${THIS_BACKEND_TARGET} PROPERTIES
+              FRAMEWORK TRUE
+              MACOSX_FRAMEWORK_IDENTIFIER org.linphone.soci.${NAMEL}
+              MACOSX_FRAMEWORK_INFO_PLIST "${CMAKE_SOURCE_DIR}/build/osx/Info.plist.in"
+              PUBLIC_HEADER "${THIS_BACKEND_HEADERS}")
         else()
           set_target_properties(${THIS_BACKEND_TARGET}
             PROPERTIES
             SOVERSION ${${PROJECT_NAME}_SOVERSION}
             INSTALL_NAME_DIR ${CMAKE_INSTALL_PREFIX}/lib)
 
-          if(APPLE)
+          if(SOCI_FRAMEWORK)
             set_target_properties(${THIS_BACKEND_TARGET}
               PROPERTIES
               LINK_FLAGS "-Wl,-flat_namespace -Wl,-undefined -Wl,suppress")
@@ -200,6 +220,9 @@ macro(soci_backend NAME)
           ${THIS_BACKEND_DEPENDS_LIBRARIES}
         )
 
+        target_include_directories(${THIS_BACKEND_TARGET_STATIC}
+          INTERFACE ${THIS_BACKEND_DEPENDS_INCLUDE_DIRS})
+
         set_target_properties(${THIS_BACKEND_TARGET_STATIC}
           PROPERTIES
           OUTPUT_NAME ${THIS_BACKEND_OUTPUT_NAME}
@@ -213,11 +236,22 @@ macro(soci_backend NAME)
         ${CMAKE_INSTALL_INCLUDEDIR}/${PROJECTNAMEL}/${NAMEL})
 
       if (SOCI_SHARED)
-        install(TARGETS ${THIS_BACKEND_TARGET}
-          EXPORT SOCI
-          RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
-          LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
-          ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+        if(APPLE)
+          install(TARGETS ${THIS_BACKEND_TARGET}
+            EXPORT SOCI
+            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            FRAMEWORK DESTINATION Frameworks
+            PERMISSIONS OWNER_READ OWNER_WRITE OWNER_EXECUTE GROUP_READ GROUP_EXECUTE WORLD_READ WORLD_EXECUTE
+            COMPONENT core)
+        else()
+          install(TARGETS ${THIS_BACKEND_TARGET}
+            EXPORT SOCI
+            RUNTIME DESTINATION ${CMAKE_INSTALL_BINDIR}
+            LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
+            ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR})
+        endif()
       endif()
 
       if (SOCI_STATIC)
@@ -227,6 +261,9 @@ macro(soci_backend NAME)
           LIBRARY DESTINATION ${CMAKE_INSTALL_LIBDIR}
           ARCHIVE DESTINATION ${CMAKE_INSTALL_LIBDIR}
          )
+      endif()
+      if (SOCI_INSTALL_BACKEND_TARGETS)
+        install(EXPORT SOCI NAMESPACE SOCI:: DESTINATION cmake)
       endif()
 
     else()

@@ -33,11 +33,32 @@ typedef HMODULE soci_handler_t;
 #define UNLOCK(x) LeaveCriticalSection(x)
 #define MUTEX_INIT(x) InitializeCriticalSection(x)
 #define MUTEX_DEST(x) DeleteCriticalSection(x)
-#ifdef _UNICODE
-#define DLOPEN(x) LoadLibraryA(x)
+
+#ifdef SOCI_WINDOWS_UWP
+static soci_handler_t uwp_dlopen(const char *input) {
+    soci_handler_t h = 0;
+    int lenA = strlen(input)+1;
+    int lenW = MultiByteToWideChar(CP_ACP, 0, input, lenA, NULL, 0);
+    if (lenW > 0) {
+        wchar_t *output = new wchar_t[lenW];
+        MultiByteToWideChar(CP_ACP, 0, input, lenA, output, lenW);
+        h = LoadPackagedLibrary(output, 0);
+        if( h == 0){
+            lenA = GetLastError();
+        }
+        delete [] output;
+    }
+    return h;
+}
+#  define DLOPEN(x) uwp_dlopen(x)
 #else
-#define DLOPEN(x) LoadLibrary(x)
+#  ifdef _UNICODE
+#    define DLOPEN(x) LoadLibraryA(x)
+#  else
+#    define DLOPEN(x) LoadLibrary(x)
+#  endif
 #endif
+
 #define DLCLOSE(x) FreeLibrary(x)
 #define DLSYM(x, y) GetProcAddress(x, y)
 
@@ -121,8 +142,12 @@ std::vector<std::string> get_default_paths()
 {
     std::vector<std::string> paths;
 
-    char const* const penv = std::getenv("SOCI_BACKENDS_PATH");
-    std::string const env(penv ? penv : "");
+#ifdef SOCI_WINDOWS_UWP
+	char const* const penv = getenv("SOCI_BACKENDS_PATH");
+#else
+	char const* const penv = std::getenv("SOCI_BACKENDS_PATH");
+#endif
+	std::string const env(penv ? penv : "");
     if (env.empty())
     {
         paths.push_back(".");

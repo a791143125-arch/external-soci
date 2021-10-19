@@ -12,16 +12,23 @@
 ###############################################################################
 cmake_minimum_required(VERSION 2.8 FATAL_ERROR)
 
-project(SOCI)
+# CMake 3.13 required for new Flexisip build process.
+# See [CMP077](https://cmake.org/cmake/help/v3.13/policy/CMP0077.html).
+cmake_minimum_required(VERSION 3.13)
+
+project(SOCI VERSION 4.0.2 LANGUAGES C CXX)
 
 ###############################################################################
 # Build features and variants
 ##############################################################################
-
-option(SOCI_SHARED "Enable build of shared libraries" ON)
+option(SOCI_SHARED "Enable build of shared libraries" OFF)
 option(SOCI_STATIC "Enable build of static libraries" ON)
+if (APPLE)
+	option(SOCI_FRAMEWORK "Enable build of APPLE framework" ON)
+endif()
 option(SOCI_TESTS "Enable build of collection of SOCI tests" ON)
 option(SOCI_ASAN "Enable address sanitizer on GCC v4.8+/Clang v 3.1+" OFF)
+option(SOCI_INSTALL_BACKEND_TARGETS "Export the target of each backend on installation" ON)
 option(SOCI_LTO "Enable link time optimization" OFF)
 option(SOCI_VISIBILITY "Enable hiding private symbol using ELF visibility if supported by the platform" on)
 
@@ -103,6 +110,7 @@ soci_version()
 
 boost_report_value(SOCI_SHARED)
 boost_report_value(SOCI_STATIC)
+boost_report_value(SOCI_FRAMEWORK)
 boost_report_value(SOCI_TESTS)
 boost_report_value(SOCI_ASAN)
 
@@ -196,7 +204,9 @@ install(DIRECTORY ${CONFIG_INCLUDE_DIR}/soci DESTINATION ${CMAKE_INSTALL_INCLUDE
 set(CONFIG_FILE_IN "include/soci/soci-config.h.in")
 set(CONFIG_FILE_OUT "${CONFIG_INCLUDE_DIR}/soci/soci-config.h")
 
-
+if(CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
+	set(SOCI_WINDOWS_UWP 1)
+endif()
 
 ###############################################################################
 # Build configured components
@@ -246,3 +256,9 @@ endforeach()
 configure_file("${CONFIG_FILE_IN}" "${CONFIG_FILE_OUT}")
 
 message(STATUS "")
+
+###############################################################################
+# CPack settings & RPM
+###############################################################################
+
+add_subdirectory(build)
