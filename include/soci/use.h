@@ -24,9 +24,12 @@ struct use_container
     use_container(T &_t, Indicator &_ind, const std::string &_name)
         : t(_t), ind(_ind), name(_name) {}
 
-    T &t;
-    Indicator &ind;
-    const std::string &name;
+    use_container(const use_container &obj)
+        : t(obj.t), ind(obj.ind), name(obj.name) {}
+
+    T& t;
+    Indicator& ind;
+    const std::string& name;
 private:
     SOCI_NOT_ASSIGNABLE(use_container)
 };
@@ -38,8 +41,11 @@ struct use_container<T, no_indicator>
     use_container(T &_t, const std::string &_name)
         : t(_t), name(_name) {}
 
-    T &t;
-    const std::string &name;
+    use_container(const use_container &obj)
+        : t(obj.t), name(obj.name) {}
+
+    T& t;
+    const std::string& name;
 private:
     SOCI_NOT_ASSIGNABLE(use_container)
 };

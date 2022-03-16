@@ -30,8 +30,11 @@ struct into_container
     into_container(T &_t, Indicator &_ind)
         : t(_t), ind(_ind) {}
 
-    T &t;
-    Indicator &ind;
+    into_container(const into_container &obj)
+        : t(obj.t), ind(obj.ind) {}
+
+    T& t;
+    Indicator& ind;
 private:
     SOCI_NOT_ASSIGNABLE(into_container)
 };
@@ -43,7 +46,10 @@ struct into_container<T, no_indicator>
     into_container(T &_t)
         : t(_t) {}
 
-    T &t;
+    into_container(const into_container &obj)
+        : t(obj.t) {}
+
+    T& t;
 private:
     SOCI_NOT_ASSIGNABLE(into_container)
 };
