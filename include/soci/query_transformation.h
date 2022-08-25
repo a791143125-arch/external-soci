@@ -27,6 +27,10 @@ namespace details
 // unary function takes any type converible-to std::string
 // and returns std::string.
 
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic push
+#pragma GCC diagnostic ignored "-Wdeprecated-declarations"
+#endif
 class query_transformation_function
     : public std::unary_function<std::string const&, std::string>
 {
@@ -34,6 +38,9 @@ public:
     virtual ~query_transformation_function() {}
     virtual result_type operator()(argument_type a) const = 0;
 };
+#if defined(__GNUC__) || defined(__clang__)
+#pragma GCC diagnostic pop
+#endif
 
 template <typename T>
 class query_transformation : public query_transformation_function
