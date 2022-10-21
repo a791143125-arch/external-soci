@@ -116,14 +116,20 @@ void mysql_standard_use_type_backend::pre_use(indicator const *ind)
             break;
         case x_stdtm:
             {
-                std::size_t const bufSize = 22;
-                buf_ = new char[bufSize];
 
-                std::tm const& t = exchange_type_cast<x_stdtm>(data_);
-                snprintf(buf_, bufSize,
-                    "\'%d-%02d-%02d %02d:%02d:%02d\'",
-                    t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
-                    t.tm_hour, t.tm_min, t.tm_sec);
+                if (strcmp(static_cast<const char *>(data_), "") == 0) {
+                    buf_ = new char[5];
+                    std::strcpy(buf_, "NULL");
+                } else {
+                    std::size_t const bufSize = 22;
+                    buf_ = new char[bufSize];
+
+                    std::tm const& t = exchange_type_cast<x_stdtm>(data_);
+                    snprintf(buf_, bufSize,
+                        "\'%d-%02d-%02d %02d:%02d:%02d\'",
+                        t.tm_year + 1900, t.tm_mon + 1, t.tm_mday,
+                        t.tm_hour, t.tm_min, t.tm_sec);
+                }
             }
             break;
         default:
