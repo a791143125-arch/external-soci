@@ -67,7 +67,7 @@ if (SOCI_SHARED)
     set_target_properties(${SOCI_CORE_TARGET} PROPERTIES
     	FRAMEWORK TRUE
       MACOSX_FRAMEWORK_IDENTIFIER org.linphone.soci.core
-      MACOSX_FRAMEWORK_INFO_PLIST "${CMAKE_SOURCE_DIR}/build/osx/Info.plist.in"
+      MACOSX_FRAMEWORK_INFO_PLIST "${PROJECT_SOURCE_DIR}/build/osx/Info.plist.in"
       PUBLIC_HEADER "${SOCI_CORE_HEADERS}")
   else()
     set_target_properties(${SOCI_CORE_TARGET}
@@ -114,6 +114,7 @@ if (SOCI_STATIC)
   target_include_directories(${SOCI_CORE_TARGET_STATIC}
       PUBLIC
       $<BUILD_INTERFACE:${CMAKE_CURRENT_SOURCE_DIR}/../../include>
+      $<BUILD_INTERFACE:${CMAKE_CURRENT_BINARY_DIR}/../../include>
   )
 
 endif()

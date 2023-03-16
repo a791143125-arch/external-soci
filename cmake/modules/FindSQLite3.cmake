@@ -14,6 +14,14 @@
 #
 ###############################################################################
 
+if(TARGET sqlite3)
+
+	set(SQLITE3_LIBRARY sqlite3)
+	set(SQLITE3_LIBRARIES sqlite3)
+	get_target_property(SQLITE3_INCLUDE_DIR sqlite3 INTERFACE_INCLUDE_DIRECTORIES)
+
+else()
+
 find_path(SQLITE3_INCLUDE_DIR
   NAMES sqlite3.h
   PATH_PREFIXES sqlite sqlite3
@@ -49,6 +57,8 @@ find_library(SQLITE3_LIBRARY
 set(SQLITE3_LIBRARIES
   ${SQLITE3_LIBRARIES}
   ${SQLITE3_LIBRARY})
+
+endif()
 
 #message(STATUS ${SQLITE3_LIBRARY})
 # Handle the QUIETLY and REQUIRED arguments and set SQLITE3_FOUND to TRUE
