@@ -171,6 +171,10 @@ if(CMAKE_SYSTEM_NAME STREQUAL "WindowsStore")
 	set(SOCI_WINDOWS_UWP 1)
 endif()
 
+if(SOCI_STATIC)
+	set(CMAKE_POSITION_INDEPENDENT_CODE ON)
+endif()
+
 ###############################################################################
 # Build configured components
 ###############################################################################
