@@ -16,6 +16,9 @@
 #
 ################################################################################
 
+# Allow the use of <PackageName>_ROOT variables to look for the dependencies
+cmake_policy(SET CMP0074 NEW)
+
 #
 # List of SOCI dependncies
 #

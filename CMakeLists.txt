@@ -11,7 +11,7 @@
 # General settings
 ###############################################################################
 
-cmake_minimum_required(VERSION 3.1)
+cmake_minimum_required(VERSION 3.22)
 
 # CMP0077 policy is required by Flexisip build. Remove it once the CMake required
 # version is higer or equal to 3.13.

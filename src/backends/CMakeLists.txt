@@ -8,6 +8,10 @@
 # http://www.boost.org/LICENSE_1_0.txt)
 #
 ###############################################################################
+
+# Allow the use of <PackageName>_ROOT variables to look for the dependencies
+cmake_policy(SET CMP0074 NEW)
+
 colormsg(_HIBLUE_ "Configuring SOCI backend libraries:")
 
 # First, we'll investigate what can be found from database engines
