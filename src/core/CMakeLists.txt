@@ -60,11 +60,6 @@ if (SOCI_SHARED)
       )
     endif()
   elseif(SOCI_FRAMEWORK)
-    if(IOS)
-      set(MIN_OS ${LINPHONE_IOS_DEPLOYMENT_TARGET})
-    else()
-    	set(MIN_OS ${CMAKE_OSX_DEPLOYMENT_TARGET})
-    endif()
     set_target_properties(${SOCI_CORE_TARGET} PROPERTIES
     	FRAMEWORK TRUE
       MACOSX_FRAMEWORK_IDENTIFIER org.linphone.soci.core

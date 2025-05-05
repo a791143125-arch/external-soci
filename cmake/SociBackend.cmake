@@ -177,16 +177,11 @@ macro(soci_backend NAME)
             )
           endif()
         elseif(SOCI_FRAMEWORK)
-          if(IOS)
-            set(MIN_OS ${LINPHONE_IOS_DEPLOYMENT_TARGET})
-          else()
-            set(MIN_OS ${CMAKE_OSX_DEPLOYMENT_TARGET})
-          endif()
-            set_target_properties(${THIS_BACKEND_TARGET} PROPERTIES
-              FRAMEWORK TRUE
-              MACOSX_FRAMEWORK_IDENTIFIER org.linphone.soci.${NAMEL}
-              MACOSX_FRAMEWORK_INFO_PLIST "${PROJECT_SOURCE_DIR}/build/osx/Info.plist.in"
-              PUBLIC_HEADER "${THIS_BACKEND_HEADERS}")
+          set_target_properties(${THIS_BACKEND_TARGET} PROPERTIES
+            FRAMEWORK TRUE
+            MACOSX_FRAMEWORK_IDENTIFIER org.linphone.soci.${NAMEL}
+            MACOSX_FRAMEWORK_INFO_PLIST "${PROJECT_SOURCE_DIR}/build/osx/Info.plist.in"
+            PUBLIC_HEADER "${THIS_BACKEND_HEADERS}")
         else()
           set_target_properties(${THIS_BACKEND_TARGET}
             PROPERTIES
